@@ -8,11 +8,11 @@ const heldPointers = new Map();
 const state = { mode: 'demo', online: true, movement: 'stopped', speed_kmh: 0, distance_cm: 86, obstacle: false, blocked: false, lights: false, left: false, right: false, brake: false };
 let lastSent = '', lastMovement = '', mustReleaseForward = false, heartbeatTimer = null, pollTimer = null, activeRequest = false, requestCounter = 0, failedPolls = 0, pointerStop = false;
 const CONTROL_MS = 150, STATUS_MS = 250, OBSTACLE_LIMIT = 20;
-// ?mode=esp32 abre logo em modo real; ?api=http://192.168.4.1 fala diretamente com o ESP32
-// (sem o servidor Python). Por omissão a API é a do servidor que serve esta página.
+// ?mode=esp32 abre logo em modo real. A API é a do servidor Python que serve esta página
+// (backend/smartvehicle_server.py), que reencaminha os pedidos para o ESP32.
 const params = new URLSearchParams(location.search);
-const API_BASE = (params.get('api') || '').replace(/\/$/, '');
-const LINK_NAMES = { wifi: 'Wi-Fi · via servidor', serial: 'USB série · via servidor', sim: 'Simulador do servidor' };
+const API_BASE = '';
+const LINK_NAMES = { wifi: 'Wi-Fi · via servidor Python' };
 // Identifica o movimento a mostrar no ecrã.
 function classify(throttle, steering) {
     if (throttle === 0 && steering === 0)
@@ -156,7 +156,7 @@ function validStatus(data) {
         return null;
     if (speed !== null && (!Number.isFinite(speed) || speed < 0 || speed > 100))
         return null;
-    return { movement: data.movement, speed_kmh: speed, distance_cm: distance, obstacle: data.obstacle, blocked: data.blocked, lights: data.lights === true, left: data.left === true, right: data.right === true, brake: data.brake === true, source: typeof data.source === 'string' ? data.source : (API_BASE ? 'direct' : null) };
+    return { movement: data.movement, speed_kmh: speed, distance_cm: distance, obstacle: data.obstacle, blocked: data.blocked, lights: data.lights === true, left: data.left === true, right: data.right === true, brake: data.brake === true, source: typeof data.source === 'string' ? data.source : null };
 }
 // Consulta periodicamente o estado do ESP32.
 async function poll() {
@@ -215,7 +215,7 @@ function render() {
     $('speed').innerHTML = state.speed_kmh === null ? 'Indisponível' : `${Number(state.speed_kmh).toFixed(1).replace('.', ',')} <small>km/h</small>`;
     $('linkValue').textContent = isOffline ? 'Sem ligação' : state.mode === 'demo' ? 'Simulação' : 'Ligado';
     $('linkValue').style.color = isOffline ? 'var(--red)' : 'var(--green)';
-    $('linkDetail').textContent = state.mode === 'demo' ? 'Dados simulados — não são medições reais' : isOffline ? 'Últimos dados recebidos' : (LINK_NAMES[state.source] || 'Wi-Fi · HTTP direto ao ESP32');
+    $('linkDetail').textContent = state.mode === 'demo' ? 'Dados simulados — não são medições reais' : isOffline ? 'Últimos dados recebidos' : (LINK_NAMES[state.source] || 'Wi-Fi · via servidor Python');
     $('distanceDetail').textContent = state.mode === 'demo' ? 'Sensor ultrassónico · simulado' : isOffline ? 'Última medição (desatualizada)' : state.distance_cm === null ? 'HC-SR04 sem leitura válida · avanço bloqueado' : 'HC-SR04 · valor comunicado';
     $('modeBadge').textContent = state.mode === 'demo' ? 'MODO DEMO' : 'MODO ESP32';
     $('modeBadge').classList.toggle('live', state.mode === 'esp32' && state.online);

@@ -1,2 +1,23 @@
-data/
+# Python
 __pycache__/
+*.pyc
+
+# Base de dados local (criada pelo backend)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite3
+
+# Credenciais e configurações privadas
+.env
+.env.*
+secrets.h
+credentials.h
+
+# LaTeX (compilação local)
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
