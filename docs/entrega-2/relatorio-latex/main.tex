@@ -1,0 +1,556 @@
+% ============================================================
+% SmartVehicle — Relatório intermédio (Sistemas Distribuídos)
+% Compilar no Overleaf com pdfLaTeX (predefinição).
+% ============================================================
+\documentclass[11pt,a4paper]{article}
+
+% ---------- Língua e tipo de letra ----------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[portuguese]{babel}
+\addto\extrasportuguese{\languageshorthands{none}} % aspas " normais (JSON no texto)
+\usepackage{lmodern}
+\usepackage[scaled=0.95]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{microtype}
+
+% ---------- Página ----------
+\usepackage[a4paper,margin=2.5cm,footskip=1.2cm]{geometry}
+\usepackage[parfill]{parskip}          % parágrafos sem indentação, separados por espaço
+\setlength{\parskip}{0.6em}
+\linespread{1.15}
+
+% ---------- Pacotes ----------
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf,labelsep=endash]{caption}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,fit}
+\usepackage[hidelinks]{hyperref}
+
+% ---------- Cores ----------
+\definecolor{azul}{HTML}{1F4471}
+\definecolor{azulclaro}{HTML}{EEF3FA}
+\definecolor{castanho}{HTML}{8B5A14}
+\definecolor{cinza}{HTML}{5A6270}
+
+% ---------- Títulos ----------
+\titleformat{\section}{\Large\bfseries\color{azul}}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{azul}}{\thesubsection.}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.6em}{0.6em}
+\titlespacing*{\subsection}{0pt}{1.2em}{0.4em}
+
+\addto\captionsportuguese{%
+  \renewcommand{\contentsname}{Índice}%
+  \renewcommand{\listfigurename}{Índice de figuras}%
+  \renewcommand{\listtablename}{Índice de tabelas}%
+}
+
+% ---------- Listas ----------
+\setlist{nosep,leftmargin=1.4em,topsep=0.3em}
+
+% ---------- Código ----------
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{azulclaro},
+  frame=single, rulecolor=\color{azul!30},
+  framesep=6pt, xleftmargin=6pt, xrightmargin=6pt,
+  columns=fullflexible, breaklines=true, showstringspaces=false
+}
+\newcommand{\rota}[1]{\texttt{#1}}
+
+% ---------- Cabeçalho e rodapé ----------
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{cinza}SmartVehicle — Projeto PBL}
+\fancyhead[R]{\small\color{cinza}Sistemas Distribuídos}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ---------- Estilos TikZ ----------
+\tikzset{
+  bloco/.style={draw=azul, line width=1pt, rounded corners=4pt, fill=azulclaro,
+                minimum width=3.6cm, minimum height=1.45cm, align=center, font=\small},
+  futuro/.style={bloco, draw=castanho, dashed, fill=white},
+  liga/.style={-{Latex[length=2.2mm]}, line width=1pt, draw=azul},
+  ligafut/.style={-{Latex[length=2.2mm]}, line width=1pt, draw=castanho, dashed},
+  rotulo/.style={font=\scriptsize, text=cinza, align=center},
+}
+
+% ============================================================
+\begin{document}
+
+% ---------------- Capa ----------------
+\begin{titlepage}
+  \thispagestyle{empty}
+  \centering
+  \includegraphics[width=\textwidth]{figuras/logos.jpg}
+
+  \vspace*{3.2cm}
+  {\color{azul}\fontsize{38}{44}\selectfont\bfseries SmartVehicle\par}
+  \vspace{0.5cm}
+  {\Large Projeto PBL\par}
+  \vspace{0.4cm}
+  {\large Protótipo de Veículo Inteligente\\[0.2em]
+   Gestão de Projeto e Arquitetura de Comunicação\par}
+
+  \vspace{0.8cm}
+  {\color{castanho}\rule{0.25\textwidth}{1.2pt}\par}
+  \vspace{0.6cm}
+  {\normalsize Relatório intermédio · Sistemas Distribuídos\\
+   Licenciatura em Engenharia Informática · 5.º semestre · 2026/2027\par}
+
+  \vfill
+  \begin{minipage}[t]{0.48\textwidth}
+    \raggedright
+    \textbf{Trabalho realizado por:}\\[0.3em]
+    Gonçalo Oliveira — 20241565\\
+    João Santos — 50031111\\
+    Rui Grosso — 20241591\\
+    Tomás Pereira — 20241740
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.42\textwidth}
+    \raggedleft
+    \textbf{Docente:}\\[0.3em]
+    Prof. Pedro Rosa\\[1.2em]
+    \textbf{Grupo 2}
+  \end{minipage}
+
+  \vspace{1cm}
+  {\small\color{cinza} Universidade Europeia — IADE, Faculdade de Design, Tecnologia e Comunicação\par}
+\end{titlepage}
+
+% ---------------- Índice ----------------
+\tableofcontents
+\newpage
+
+% ============================================================
+\section{Descrição da funcionalidade do protótipo}
+
+\subsection{Enquadramento do projeto}
+
+O SmartVehicle é um projeto académico desenvolvido no âmbito da metodologia
+\emph{Project-Based Learning} (PBL), que integra conhecimentos de quatro unidades
+curriculares. O objetivo consiste em desenvolver um protótipo de veículo de escala
+reduzida, capaz de reproduzir algumas funcionalidades de um automóvel moderno através
+da combinação de componentes eletrónicos, programação e uma interface digital de
+controlo e monitorização.
+
+No âmbito de Sistemas Distribuídos, o presente relatório intermédio centra-se na
+gestão e acompanhamento do desenvolvimento, na arquitetura de suporte à comunicação
+entre os subsistemas e na possibilidade de integração com plataformas IoT.
+
+\subsection{Protótipo físico e funcionalidades atuais}
+
+Nesta fase do projeto, foi desenvolvido um protótipo físico funcional, capaz de se
+deslocar em diferentes direções e de detetar obstáculos presentes na sua trajetória
+frontal. O veículo é controlado através da dashboard digital, por Wi-Fi, mantendo-se
+disponível o \emph{Serial Monitor} do Arduino IDE para testes. Em ambos os casos, é
+possível executar comandos de avanço, recuo, mudança de direção e paragem.
+
+O microcontrolador ESP32 é responsável pelo processamento da informação proveniente
+do sensor ultrassónico e pelo controlo dos motores, permitindo interromper ou impedir
+o avanço do veículo sempre que seja detetado um obstáculo dentro da distância de
+segurança estabelecida. Este mecanismo funciona de forma autónoma, independentemente
+da comunicação com a aplicação.
+
+A estrutura do protótipo é constituída por um chassis com duas rodas motorizadas, um
+sistema de alimentação por pilhas e um conjunto de componentes eletrónicos interligados
+através de breadboards e cabos de ligação. Esta configuração experimental facilita a
+realização de testes e a introdução de alterações ao longo do desenvolvimento.
+
+A dashboard digital dispõe de um modo de demonstração, com valores simulados, e de um
+modo de ligação ao ESP32. Neste último, a interface comunica com o veículo através de um
+servidor local em Python e da rede Wi-Fi local, permitindo controlar o protótipo físico
+e consultar o seu estado.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.72\textwidth]{figuras/prototipo.png}
+  \caption{Estado atual do protótipo físico SmartVehicle. Fonte: elaboração própria.}
+  \label{fig:prototipo}
+\end{figure}
+
+% ============================================================
+\section{Descrição da solução e arquitetura implementada}
+
+\subsection{Componentes e programação do veículo}
+
+A solução encontra-se organizada em dois subsistemas: o \textbf{embarcado}, responsável
+pelo funcionamento físico do veículo, e o \textbf{aplicacional}, responsável pela
+interação com o utilizador. Esta separação permitiu desenvolver o firmware e a interface
+em paralelo, sem exigir uma ligação de rede durante os primeiros testes, e integrá-los
+posteriormente através da rede Wi-Fi.
+
+O firmware de integração (versão v0.7), desenvolvido no Arduino IDE a partir da v0.4, configura
+as entradas e saídas do ESP32 e controla os dois motores de forma independente. O sensor
+HC-SR04 mede a distância frontal e alimenta a lógica de bloqueio; o driver dos motores
+recebe os sinais de controlo do microcontrolador e executa os movimentos pretendidos.
+O ESP32 liga-se à rede Wi-Fi local e disponibiliza um servidor HTTP na porta 80, com
+duas rotas:
+
+\begin{itemize}
+  \item \rota{GET /api/status} — devolve o estado do bloqueio frontal, indica se existe
+        um movimento ativo e envia a distância frontal medida e a velocidade estimada;
+  \item \rota{POST /api/control} — recebe um comando de movimento em JSON.
+\end{itemize}
+
+Os comandos recebidos são validados com a biblioteca ArduinoJson antes de qualquer
+ação sobre os motores:
+
+\begin{enumerate}
+  \item o pedido não pode estar vazio nem exceder 128 bytes;
+  \item o corpo tem de ser um objeto JSON válido;
+  \item os campos \texttt{throttle} e \texttt{steering} têm de ser numéricos e estar
+        entre $-1$ e $1$.
+\end{enumerate}
+
+Cada comando válido é convertido num movimento (avançar, recuar, virar à esquerda,
+virar à direita ou parar). Antes de o executar, o firmware atualiza a leitura do sensor
+e recusa movimentos de avanço ou viragem se o avanço estiver bloqueado. As combinações
+ainda não suportadas, como viragens em marcha-atrás, param o veículo. A resposta indica
+se o comando foi recebido e executado:
+
+\begin{lstlisting}
+POST /api/control     {"throttle": 1, "steering": 0}
+resposta              {"recebido": true, "executado": true}
+
+GET  /api/status
+resposta              {"bloqueioFrontal": false, "movimentoAtivo": true,
+                       "distanciaFrontalCm": 64.8, "velocidadeEstimadaKmh": 1.20}
+\end{lstlisting}
+
+A distância é enviada com uma casa decimal e surge como \texttt{null} quando a leitura
+está fora do intervalo válido do sensor (2 a 400\,cm). A velocidade é uma estimativa
+experimental: enquanto existe um movimento ativo, o firmware devolve um valor de
+referência determinado para o PWM utilizado, e zero quando o veículo está parado.
+O sensor de velocidade LM393 já conta os impulsos da roda, mas a sua calibração ainda
+não está concluída. Os comandos de série da versão v0.4 (F, R, E, D e P) continuam
+disponíveis para testes.
+
+\subsection{Dashboard digital}
+
+A dashboard foi desenvolvida em HTML e CSS, com JavaScript para os controlos, a simulação
+e a comunicação com o veículo. A interface apresenta uma representação gráfica do
+veículo, indicadores de estado e comandos de movimento, acionados através dos botões ou
+do teclado (teclas W, A, S, D e Espaço), e permite alternar entre o modo de demonstração
+local e o modo ESP32.
+
+No modo de demonstração, os valores são simulados e não correspondem a medições reais,
+o que permite avaliar a interface sem depender do hardware. No modo ESP32:
+
+\begin{itemize}
+  \item enquanto uma tecla ou botão se mantém premido, o comando é repetido a cada
+        \textbf{150\,ms};
+  \item o estado do veículo é consultado a cada \textbf{250\,ms}, sendo apresentados o
+        estado real da ligação, do movimento, do bloqueio frontal, a distância medida e a
+        velocidade estimada;
+  \item após três consultas falhadas consecutivas, a dashboard assinala a perda de
+        comunicação e desativa os controlos;
+  \item ao perder o foco da janela, a dashboard envia de imediato um comando de paragem.
+\end{itemize}
+
+Quando o obstáculo se encontra a menos de 40\,cm, a dashboard mostra um aviso de
+aproximação; o bloqueio propriamente dito, a 20\,cm, é sempre decidido pelo ESP32.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{figuras/dashboard.png}
+  \caption{Dashboard SmartVehicle (captura em modo de demonstração). Fonte: elaboração própria.}
+  \label{fig:dashboard}
+\end{figure}
+
+\subsection{Arquitetura de comunicação implementada}
+
+Foi implementada uma arquitetura cliente-servidor em três níveis
+(Figura~\ref{fig:arquitetura}). O navegador funciona como cliente e carrega a dashboard
+a partir de um servidor local em Python, executado no computador. Este servidor
+encaminha os pedidos de controlo e de estado para a API HTTP do ESP32, através da rede
+Wi-Fi local, utilizando o formato JSON para estruturar a informação trocada.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[node distance=1.6cm and 1.5cm]
+    % Camada implementada
+    \node[bloco] (dash) {\textbf{Dashboard}\\[2pt]\footnotesize navegador · cliente};
+    \node[bloco, right=of dash] (py) {\textbf{Servidor local}\\[2pt]\footnotesize Python · porta 8000};
+    \node[bloco, minimum width=2.9cm] (db) at ($(py.south)+(0,-2.0)$) {\textbf{SQLite}\\[2pt]\footnotesize telemetria · comandos};
+    \node[bloco, right=of py] (esp) {\textbf{ESP32}\\[2pt]\footnotesize servidor HTTP · porta 80};
+    \node[bloco, minimum width=2.9cm] (sens) at ($(esp.south)+(-1.6,-2.0)$)
+         {\textbf{HC-SR04}\\[2pt]\footnotesize distância frontal};
+    \node[bloco, minimum width=2.9cm] (mot) at ($(esp.south)+(1.6,-2.0)$)
+         {\textbf{Motores}\\[2pt]\footnotesize driver de controlo};
+
+    \draw[liga] ([yshift=4pt]dash.east) -- node[above, rotulo]{pedidos} ([yshift=4pt]py.west);
+    \draw[liga] ([yshift=-4pt]py.west) -- node[below, rotulo]{respostas} ([yshift=-4pt]dash.east);
+    \draw[liga] ([yshift=4pt]py.east) -- node[above, rotulo]{HTTP/JSON} ([yshift=4pt]esp.west);
+    \draw[liga] ([yshift=-4pt]esp.west) -- node[below, rotulo]{Wi-Fi local} ([yshift=-4pt]py.east);
+    \draw[liga] ($(sens.north)+(0.7,0)$) -- ($(esp.south)+(-0.9,0)$);
+    \draw[liga] ($(esp.south)+(0.9,0)$) -- ($(mot.north)+(-0.7,0)$);
+    \draw[liga] (py.south) -- node[right, rotulo]{a cada 5\,s} (db.north);
+
+    % Camada prevista
+    \node[futuro, left=of db] (ia) {\textbf{Componente IA}\\[2pt]\footnotesize sensores + fonte adicional};
+    \draw[ligafut] (db.west) -- (ia.east);
+
+    % Legenda
+    \coordinate (L) at ($(ia.south west)+(0,-0.7)$);
+    \draw[liga] (L) -- ++(0.8,0) node[right, font=\scriptsize, text=cinza] {implementado};
+    \draw[ligafut] ($(L)+(3.2,0)$) -- ++(0.8,0) node[right, font=\scriptsize, text=cinza] {previsto};
+  \end{tikzpicture}
+  \caption{Arquitetura de comunicação e de dados implementada; a componente de IA é prevista.
+           Fonte: elaboração própria.}
+  \label{fig:arquitetura}
+\end{figure}
+
+Na proposta inicial, o ESP32 disponibilizaria diretamente a página web. Na
+implementação, optou-se por servir a dashboard a partir do servidor local, que atua
+como intermediário entre o navegador e o veículo. Esta opção traz três vantagens:
+
+\begin{itemize}
+  \item a página e a API partilham a mesma origem, o que evita as restrições do navegador
+        a pedidos entre origens diferentes (CORS);
+  \item o endereço IP do ESP32 fica definido num único ponto, sem alterar a dashboard;
+  \item o servidor adapta os dados do firmware ao formato esperado pela interface,
+        permitindo que os dois subsistemas evoluam de forma independente.
+\end{itemize}
+
+O servidor local trata as duas rotas da seguinte forma:
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Rota} & \textbf{Comportamento do servidor local} \\
+    \midrule
+    \rota{GET /api/status} &
+      Consulta o ESP32, valida a resposta e converte os campos do firmware nos campos
+      usados pela dashboard (\texttt{blocked}, \texttt{movement}, \texttt{brake},
+      \texttt{distance\_cm}, \texttt{speed\_kmh}); calcula ainda o aviso de obstáculo. \\
+    \addlinespace
+    \rota{POST /api/control} &
+      Rejeita pedidos vazios ou com mais de 128 bytes, reencaminha o comando para o
+      ESP32, regista o último movimento executado e guarda o comando, e se foi executado,
+      na tabela \texttt{eventos\_comando}. \\
+    \addlinespace
+    \rota{GET /api/telemetria} &
+      Devolve os registos de telemetria mais recentes (parâmetro \texttt{limite}, de 1 a
+      100; 20 por omissão). \\
+    \addlinespace
+    \rota{GET /api/comandos} &
+      Devolve o histórico de comandos, com o mesmo parâmetro \texttt{limite}. \\
+    \addlinespace
+    \textit{Falha do ESP32} &
+      Se o ESP32 não responder em 1,5\,s, devolve o erro HTTP 502, que a dashboard
+      interpreta como falha de comunicação. \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Rotas tratadas pelo servidor local.}
+  \label{tab:rotas}
+\end{table}
+
+\paragraph{Percurso de um comando.} Quando o utilizador prime a tecla W:
+
+\begin{enumerate}
+  \item a dashboard envia \rota{POST /api/control} com \texttt{\{"throttle":1,"steering":0\}}
+        ao servidor local;
+  \item o servidor local verifica a dimensão do pedido e reencaminha-o para o ESP32;
+  \item o ESP32 valida o JSON, atualiza a leitura do sensor e confirma que o avanço não
+        está bloqueado;
+  \item os motores são ativados durante 300\,ms e a resposta regressa ao navegador;
+  \item enquanto a tecla estiver premida, o comando é repetido a cada 150\,ms, renovando
+        o movimento; a consulta periódica de \rota{GET /api/status} atualiza o ecrã.
+\end{enumerate}
+
+\subsection{Persistência de dados}
+
+O servidor local guarda os dados numa base de dados relacional SQLite
+(\texttt{smartvehicle.db}), criada automaticamente no arranque, com duas tabelas
+independentes:
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Tabela} & \textbf{Campos} \\
+    \midrule
+    \texttt{telemetria} &
+      \texttt{id}, \texttt{instante\_utc}, \texttt{movimento}, \texttt{bloqueado},
+      \texttt{distancia\_cm}, \texttt{velocidade\_estimada\_kmh} \\
+    \addlinespace
+    \texttt{eventos\_comando} &
+      \texttt{id}, \texttt{instante\_utc}, \texttt{throttle}, \texttt{steering},
+      \texttt{executado} \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Estrutura da base de dados SQLite.}
+  \label{tab:bd}
+\end{table}
+
+Uma tarefa em segundo plano consulta o ESP32 a cada cinco segundos e grava uma linha de
+telemetria, mesmo que a dashboard não esteja aberta. Os comandos são guardados numa
+tabela própria porque um movimento de 300\,ms pode ocorrer entre duas recolhas de
+telemetria; desta forma ficam registados todos os comandos, incluindo os recusados pelo
+bloqueio frontal (\texttt{executado = 0}). Este histórico é a base para a análise de dados
+e para a componente de IA. A base de dados está, por agora, no computador que executa o
+servidor; a sua migração para uma plataforma online fica para uma fase posterior.
+
+\subsection{Segurança operacional e enquadramento em IoT}
+
+A segurança é processada localmente no ESP32 e não depende da rede:
+
+\begin{itemize}
+  \item o avanço é bloqueado perante leituras inválidas ou distâncias iguais ou inferiores
+        a \textbf{20\,cm}, e só é desbloqueado a partir dos \textbf{25\,cm}; esta
+        histerese evita alternâncias rápidas junto ao limite;
+  \item cada comando de movimento tem uma validade de \textbf{300\,ms}: se os comandos
+        deixarem de chegar, por exemplo devido a uma falha de rede, o ESP32 para
+        automaticamente os motores;
+  \item os comandos recebidos por HTTP que impliquem avanço ou viragem são recusados
+        quando o avanço está bloqueado; a marcha-atrás continua permitida, para que o
+        veículo se possa afastar do obstáculo.
+\end{itemize}
+
+A combinação de uma validade de 300\,ms com uma repetição a cada 150\,ms tolera a perda
+pontual de um pedido sem interromper o movimento, mas garante que o veículo para pouco
+depois de a comunicação falhar. Os testes sistemáticos da resposta a falhas de
+comunicação estão ainda por realizar.
+
+O SmartVehicle enquadra-se no contexto de IoT pela ligação entre um dispositivo físico
+com sensores e atuadores e uma aplicação em rede, já concretizada na rede local.
+O controlo local não depende de plataformas externas; os dados já são recolhidos e
+armazenados localmente, estando prevista a sua disponibilização num servidor online.
+
+Para a componente de Inteligência Artificial, pretende-se combinar os dados dos sensores
+com pelo menos uma fonte adicional. Será necessário selecionar e tratar os dados,
+desenvolver um modelo preditivo ou analítico e avaliar os seus resultados. A escolha do
+modelo e da fonte adicional fica para uma fase posterior.
+
+% ============================================================
+\section{Diagramas de circuitos}
+
+\subsection{Ligações de sinais}
+
+O esquema da Figura~\ref{fig:sinais} representa as ligações de sinais definidas no
+firmware v0.4, que se mantêm na versão de integração, entre o ESP32, o sensor
+ultrassónico e o driver dos motores. Os dois motores são controlados separadamente,
+permitindo alterar a direção do veículo.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{figuras/esquema-sinais.png}
+  \caption{Esquema das ligações de sinais do protótipo (firmware v0.4). Fonte: elaboração própria.}
+  \label{fig:sinais}
+\end{figure}
+
+Os pinos AIN1, AIN2, BIN1 e BIN2 definem o sentido de rotação dos motores e os pinos
+PWMA e PWMB permitem regular a potência média fornecida aos motores através de sinais
+PWM. No sensor, TRIG inicia a medição e ECHO fornece o sinal utilizado no cálculo da
+distância.
+
+\subsection{Alimentação e validação do circuito}
+
+A montagem física inclui um suporte de pilhas, breadboards e resistências. O esquema
+apresentado documenta apenas as ligações de sinais identificadas no código; não constitui
+um diagrama elétrico completo. O modelo do driver, as tensões de alimentação, a massa
+comum e a adaptação do nível lógico do sinal ECHO devem ser confirmados diretamente na
+montagem antes da conclusão do circuito definitivo.
+
+% ============================================================
+\section{Descrição das atividades realizadas}
+
+\subsection{Gestão e acompanhamento do projeto}
+
+O desenvolvimento foi organizado em áreas de trabalho que incluem a definição das
+funcionalidades, a montagem do protótipo, a programação do microcontrolador, a criação
+da interface e a implementação da comunicação. A implementação paralela do hardware e do
+software permitiu obter resultados intermédios antes da integração. A
+Tabela~\ref{tab:atividades} sintetiza o progresso com base nos materiais produzidos até
+à presente entrega.
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Atividade} & \textbf{Estado atual} \\
+    \midrule
+    Definição e especificação de requisitos & Documentada no relatório de Engenharia de Software \\
+    Montagem do protótipo & Realizada em versão experimental \\
+    Firmware e deteção de obstáculos & Implementados; versão v0.7 com distância e velocidade estimada \\
+    Dashboard e simulação & Desenvolvidas; modo ESP32 operacional \\
+    Arquitetura e interface HTTP & Implementadas: API no ESP32 e servidor local \\
+    Servidor HTTP no ESP32 e integração & Implementados; em teste \\
+    Testes de comunicação e validação conjunta & Em curso; falhas de rede por testar \\
+    API REST e base de dados & Implementadas: SQLite local, telemetria a cada 5\,s \\
+    Medição calibrada da velocidade (LM393) & Contagem de impulsos feita; calibração por concluir \\
+    Componente de IA & Por planear e desenvolver \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Acompanhamento das atividades do projeto.}
+  \label{tab:atividades}
+\end{table}
+
+\subsection{Planeamento das próximas etapas}
+
+Com a comunicação local e o armazenamento de dados implementados, a prioridade passa a
+ser medir a velocidade real e validar o comportamento em caso de falha. Em paralelo, o
+histórico guardado em SQLite começa a servir de base à componente de IA. As etapas
+seguintes consideram também a infraestrutura online e os testes finais previstos no
+briefing.
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Etapa} & \textbf{Resultado esperado} \\
+    \midrule
+    1. Calibrar o sensor de velocidade & Velocidade medida pelo LM393, em vez de estimada. \\
+    2. Aumentar a frequência da telemetria & Registos mais finos para análise e IA. \\
+    3. Afinar o controlo contínuo & Movimento sem interrupções entre comandos repetidos. \\
+    4. Testar falhas de comunicação & Validar a paragem automática e a deteção de falhas. \\
+    5. Disponibilizar os dados online & Migrar a base de dados para um servidor web. \\
+    6. Desenvolver a componente de IA & Dados tratados, fonte adicional e modelo avaliado. \\
+    7. Validar o sistema integrado & Execução do plano de testes e correção de falhas. \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Planeamento proposto para as próximas fases.}
+  \label{tab:planeamento}
+\end{table}
+
+% ============================================================
+\section{Conclusão intermédia}
+
+Nesta entrega intermédia, o grupo apresenta um protótipo físico com capacidade de
+movimento e deteção de obstáculos, controlado através da dashboard digital por Wi-Fi.
+A dashboard mantém ainda um modo de simulação, útil para testes sem hardware.
+O desenvolvimento destas componentes permitiu concretizar uma primeira versão do
+sistema conectado.
+
+No contexto de Sistemas Distribuídos, destaca-se a implementação de uma arquitetura
+cliente-servidor em três níveis (navegador, servidor local e ESP32), que separa as
+responsabilidades do veículo e da aplicação. A comunicação através de Wi-Fi e HTTP já
+permite controlar o veículo, consultar o seu estado, incluindo a distância medida, e
+guardar telemetria e comandos numa base de dados SQLite, mantendo-se a segurança
+processada localmente no ESP32. Falta validar de forma sistemática o comportamento perante falhas
+de comunicação.
+
+As próximas fases incluem a medição calibrada da velocidade, a disponibilização dos
+dados num servidor online e o desenvolvimento da componente de IA a partir do histórico
+recolhido. O planeamento e a
+validação progressiva destas tarefas permitirão avançar para um sistema integrado, de
+acordo com os objetivos das quatro unidades curriculares.
+
+\end{document}
